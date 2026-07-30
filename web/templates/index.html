@@ -1,0 +1,1412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EUR/USD Predictions</title>
+  <style>
+    :root {
+      --bg: #0f1419;
+      --panel: #1a2332;
+      --border: #2d3a4d;
+      --text: #e7ecf3;
+      --muted: #8b9cb3;
+      --buy: #22c55e;
+      --sell: #ef4444;
+      --observe: #f59e0b;
+      --accent: #3b82f6;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 24px; }
+    h1 { margin: 0 0 8px; font-size: 1.6rem; }
+    .sub { color: var(--muted); margin-bottom: 24px; }
+    .grid {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 900px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .field { margin-bottom: 14px; }
+    input[type="number"] {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0c111a;
+      color: var(--text);
+    }
+    .row2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    button {
+      padding: 12px 16px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--accent); color: white; }
+    .btn-secondary { background: #334155; color: white; }
+    button:disabled { opacity: 0.6; cursor: wait; }
+    .meta {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .alert {
+      padding: 12px 14px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      background: #3f1d1d;
+      border: 1px solid #7f1d1d;
+      color: #fecaca;
+    }
+    .micro {
+      background: #132033;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+    }
+    .current-session {
+      background: linear-gradient(135deg, #1e3a5f 0%, #132033 100%);
+      border: 1px solid #3b82f6;
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin-bottom: 16px;
+    }
+    .current-session-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #93c5fd;
+      margin-bottom: 4px;
+    }
+    .current-session-value {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .current-session-time {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .session-dashboard {
+      background: #121a27;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+      margin-bottom: 16px;
+    }
+    .session-dashboard h3 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+      color: #93c5fd;
+    }
+    .session-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .session-card {
+      background: #0c111a;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.82rem;
+    }
+    .session-card.active {
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.25);
+    }
+    .session-card-title {
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+    .session-stats-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+    .hour-block { margin-bottom: 20px; }
+    .hour-title {
+      font-size: 1.1rem;
+      margin: 0 0 12px;
+      color: #93c5fd;
+    }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 12px;
+    }
+    .card {
+      background: #121a27;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .badge.buy { background: rgba(34,197,94,.15); color: var(--buy); }
+    .badge.sell { background: rgba(239,68,68,.15); color: var(--sell); }
+    .badge.observe { background: rgba(245,158,11,.15); color: var(--observe); }
+    .badge.watchlist { background: rgba(148,163,184,.12); color: #94a3b8; border: 1px dashed #64748b; }
+    .card.watchlist {
+      border-style: dashed;
+      border-color: #475569;
+      opacity: 0.95;
+    }
+    .kv { font-size: 0.9rem; margin: 4px 0; }
+    .kv strong { color: var(--muted); font-weight: 500; }
+    .checks { margin-top: 10px; font-size: 0.82rem; }
+    .check-ok { color: var(--buy); }
+    .check-fail { color: var(--sell); }
+    .marker-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 10px 0;
+    }
+    .marker {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+    }
+    .marker.passed {
+      color: var(--buy);
+      background: rgba(34,197,94,.12);
+      border-color: rgba(34,197,94,.35);
+    }
+    .marker.failed {
+      color: var(--sell);
+      background: rgba(239,68,68,.12);
+      border-color: rgba(239,68,68,.35);
+    }
+    .marker.na {
+      color: var(--muted);
+      background: rgba(148,163,184,.08);
+      border-color: rgba(148,163,184,.25);
+    }
+    .marker-report {
+      margin-top: 8px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      line-height: 1.45;
+      background: #0c111a;
+      border: 1px solid var(--border);
+    }
+    .marker-report.passed { border-color: rgba(34,197,94,.35); }
+    .marker-report.failed { border-color: rgba(239,68,68,.35); }
+    .day-report {
+      background: #132033;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+    }
+    .day-report h3 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+      color: #93c5fd;
+    }
+    .day-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 8px;
+      font-size: 0.85rem;
+    }
+    .day-stat {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #0c111a;
+      border: 1px solid var(--border);
+    }
+    input[type="date"] {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0c111a;
+      color: var(--text);
+      color-scheme: dark;
+    }
+    .trend-banner {
+      background: #132033;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      font-size: 0.9rem;
+    }
+    .bias-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .bias-chip {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: #0c111a;
+    }
+    .bias-chip.bullish { color: var(--buy); border-color: rgba(34,197,94,.35); }
+    .bias-chip.bearish { color: var(--sell); border-color: rgba(239,68,68,.35); }
+    .bias-chip.sideways { color: var(--observe); border-color: rgba(245,158,11,.35); }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #93c5fd;
+    }
+    .detail-block {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #0c111a;
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+      line-height: 1.45;
+    }
+    .detail-block .label {
+      color: var(--muted);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 4px;
+    }
+    .confirmation-list div { margin: 3px 0; }
+    .feedback-box {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .feedback-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .btn-pass, .btn-fail, .btn-clear {
+      padding: 8px 12px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-pass { background: rgba(34,197,94,.18); color: var(--buy); }
+    .btn-fail { background: rgba(239,68,68,.18); color: var(--sell); }
+    .btn-clear { background: #334155; color: #e2e8f0; }
+    .btn-pass.active, .btn-fail.active { outline: 2px solid currentColor; }
+    .user-result {
+      margin-top: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+    .user-result.passed { color: var(--buy); }
+    .user-result.failed { color: var(--sell); }
+    .marks-report {
+      background: #121a27;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+    }
+    .marks-report h3 {
+      margin: 0 0 10px;
+      font-size: 1rem;
+      color: #93c5fd;
+    }
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .filter-btn {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #0c111a;
+      color: var(--text);
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .filter-btn.active {
+      border-color: #3b82f6;
+      background: rgba(59,130,246,.15);
+      color: #93c5fd;
+    }
+    .marks-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+    .marks-table th, .marks-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    .marks-table th { color: var(--muted); font-weight: 600; }
+    .page-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 8px;
+    }
+    .report-link {
+      color: #93c5fd;
+      text-decoration: none;
+      font-size: 0.95rem;
+      font-weight: 600;
+      padding: 8px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #132033;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .report-link:hover { background: #1a2a40; }
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.65);
+      z-index: 1000;
+      padding: 24px;
+      overflow-y: auto;
+    }
+    .modal-backdrop.open { display: flex; justify-content: center; align-items: flex-start; }
+    .modal {
+      width: min(920px, 100%);
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-top: 24px;
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .modal-close {
+      background: #334155;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 12px;
+      cursor: pointer;
+    }
+    .overall-stat {
+      background: #0c111a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .overall-stat .big {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #93c5fd;
+    }
+    .day-block {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 12px;
+      background: #0c111a;
+    }
+    .day-block h4 {
+      margin: 0 0 8px;
+      color: #e2e8f0;
+    }
+    .empty { color: var(--muted); font-style: italic; }
+    .progress-panel {
+      background: #0c111a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+    }
+    .progress-panel.idle .progress-fill {
+      background: #334155;
+    }
+    .progress-panel.done .progress-fill {
+      background: linear-gradient(90deg, #16a34a, #22c55e);
+    }
+    .progress-panel.error .progress-fill {
+      background: linear-gradient(90deg, #b91c1c, #ef4444);
+    }
+    .progress-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 8px;
+    }
+    .progress-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+      font-size: 0.9rem;
+    }
+    .progress-bar {
+      height: 8px;
+      background: #1e293b;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #2563eb, #38bdf8);
+      transition: width 0.25s ease;
+    }
+    .progress-log {
+      max-height: 180px;
+      overflow-y: auto;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      background: #111827;
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .progress-log div { margin: 0 0 4px; }
+    .progress-log .step { color: #93c5fd; }
+    .live-recording {
+      background: #121a27;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .live-recording h3 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+      color: #93c5fd;
+    }
+    .live-recording .sub {
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-bottom: 12px;
+    }
+    .live-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 12px;
+      font-size: 0.85rem;
+    }
+    .live-stats span {
+      background: #0c111a;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 10px;
+    }
+    .outcome-pass { color: var(--buy); font-weight: 700; }
+    .outcome-fail { color: var(--sell); font-weight: 700; }
+    .outcome-neutral { color: var(--observe); font-weight: 700; }
+    .outcome-pending { color: var(--muted); font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="page-head">
+      <div>
+        <h1>EUR/USD Prediction Dashboard</h1>
+        <p class="sub" style="margin-bottom:0;">Rolling live window: 5 minutes ago → 55 minutes ahead. Candles refresh automatically every 20 minutes.</p>
+      </div>
+      <button type="button" class="report-link" id="open-report-btn">Report</button>
+    </div>
+    <div id="file-warning" class="alert" style="display:none;">
+      Do not open this HTML file directly. Run <code>python main.py web</code> in <code>E:\Own\API</code>
+      and open <strong>http://127.0.0.1:5000</strong> in your browser.
+    </div>
+
+    <div class="grid">
+      <aside class="panel">
+        <h2 style="margin-top:0;font-size:1.1rem;">Study settings</h2>
+        <form id="settings-form">
+          <div class="field">
+            <label>Report date (EAT)</label>
+            <input type="date" name="report_date" id="report_date" value="{{ today }}" required>
+            <div style="font-size:0.78rem;color:var(--muted);margin-top:6px;">
+              Defaults to today (EAT). Live view uses a rolling 60-minute window
+              (5 min ago → 55 min ahead). Historical dates keep the manual window below.
+            </div>
+          </div>
+          <div class="field">
+            <label>Study start (EAT)</label>
+            <div class="row2">
+              <div>
+                <label>Hour</label>
+                <input type="number" name="start_hour" min="0" max="23" value="{{ defaults.start_hour }}" required>
+              </div>
+              <div>
+                <label>Minute</label>
+                <input type="number" name="start_minute" min="0" max="59" value="{{ defaults.start_minute }}" required>
+              </div>
+            </div>
+          </div>
+          <div class="field">
+            <label>Study end (EAT)</label>
+            <div class="row2">
+              <div>
+                <label>Hour</label>
+                <input type="number" name="end_hour" min="0" max="24" value="{{ defaults.end_hour }}" required>
+              </div>
+              <div>
+                <label>Minute</label>
+                <input type="number" name="end_minute" min="0" max="59" value="{{ defaults.end_minute }}" required>
+              </div>
+            </div>
+          </div>
+          <div class="field">
+            <label>Top predictions per hour</label>
+            <input type="number" name="top_predictions" min="1" max="12" value="{{ defaults.top_predictions }}" required>
+          </div>
+          <div class="field">
+            <label>Min slot gap (minutes)</label>
+            <input type="number" name="min_slot_gap_minutes" min="5" max="60" step="5" value="{{ defaults.min_slot_gap_minutes }}" required>
+          </div>
+          <div class="actions">
+            <button type="button" class="btn-primary" id="refresh-btn">Refresh predictions</button>
+            <button type="button" class="btn-secondary" id="fetch-btn">Force fetch now</button>
+          </div>
+        </form>
+        <div class="meta" id="meta">Ready.</div>
+      </aside>
+
+      <main class="panel">
+        <div id="progress-panel" class="progress-panel idle">
+          <div class="progress-label">Background work</div>
+          <div class="progress-head">
+            <strong id="progress-title">Ready — click Refresh to start</strong>
+            <span id="progress-pct">—</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+          <div class="progress-log" id="progress-log">
+            <div class="empty">Live steps appear here while data loads, fetches, and predictions run.</div>
+          </div>
+        </div>
+        <div id="error" class="alert" style="display:none;"></div>
+        <div id="current-session" class="current-session" style="display:none;"></div>
+        <div id="session-dashboard" class="session-dashboard" style="display:none;"></div>
+        <div id="live-recording" style="display:none;"></div>
+        <div id="micro" class="micro" style="display:none;"></div>
+        <div id="results"></div>
+      </main>
+    </div>
+  </div>
+
+  <div id="report-modal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal" role="dialog" aria-labelledby="report-modal-title">
+      <div class="modal-head">
+        <div>
+          <h2 id="report-modal-title" style="margin:0;font-size:1.2rem;">24-hour marks report</h2>
+          <div id="report-modal-sub" style="color:var(--muted);font-size:0.85rem;margin-top:4px;"></div>
+        </div>
+        <button type="button" class="modal-close" id="close-report-btn">Close</button>
+      </div>
+      <div class="filter-row" id="modal-confirmed-filters">
+        <button type="button" class="filter-btn active" data-confirmed="all">All marked</button>
+        <button type="button" class="filter-btn" data-confirmed="confirmed">Confirmed only</button>
+        <button type="button" class="filter-btn" data-confirmed="not_confirmed">Not confirmed</button>
+      </div>
+      <div class="filter-row" id="modal-bias-filters">
+        <button type="button" class="filter-btn active" data-bias="all">All biases</button>
+        <button type="button" class="filter-btn" data-bias="bullish">Bullish</button>
+        <button type="button" class="filter-btn" data-bias="bearish">Bearish</button>
+        <button type="button" class="filter-btn" data-bias="sideways">Sideways</button>
+      </div>
+      <div id="report-modal-live"></div>
+      <div id="report-modal-overall" class="overall-stat"></div>
+      <div id="report-modal-body"></div>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById("settings-form");
+    const results = document.getElementById("results");
+    const errorBox = document.getElementById("error");
+    const fileWarning = document.getElementById("file-warning");
+    const microBox = document.getElementById("micro");
+    const currentSessionBox = document.getElementById("current-session");
+    const sessionDashboardBox = document.getElementById("session-dashboard");
+    const liveRecordingBox = document.getElementById("live-recording");
+    const meta = document.getElementById("meta");
+    const refreshBtn = document.getElementById("refresh-btn");
+    const fetchBtn = document.getElementById("fetch-btn");
+    const progressPanel = document.getElementById("progress-panel");
+    const progressTitle = document.getElementById("progress-title");
+    const progressPct = document.getElementById("progress-pct");
+    const progressFill = document.getElementById("progress-fill");
+    const progressLog = document.getElementById("progress-log");
+    const reportModal = document.getElementById("report-modal");
+    const reportModalBody = document.getElementById("report-modal-body");
+    const reportModalOverall = document.getElementById("report-modal-overall");
+    const reportModalLive = document.getElementById("report-modal-live");
+    const reportModalSub = document.getElementById("report-modal-sub");
+    const openReportBtn = document.getElementById("open-report-btn");
+    const closeReportBtn = document.getElementById("close-report-btn");
+    const reportDateInput = document.getElementById("report_date");
+    let lastPayload = null;
+    let modalConfirmedFilter = "all";
+    let modalBiasFilter = "all";
+
+    const EAT_TODAY = {{ today | tojson }};
+    const PREDICTION_REFRESH_MS = 5 * 60 * 1000;
+    let autoRefreshTimer = null;
+    let candleStatus = null;
+
+    function initFormDefaults() {
+      reportDateInput.value = EAT_TODAY;
+      reportDateInput.max = EAT_TODAY;
+      const min = new Date(EAT_TODAY + "T00:00:00");
+      min.setDate(min.getDate() - 35);
+      reportDateInput.min = min.toISOString().slice(0, 10);
+    }
+
+    function formData() {
+      const fd = new FormData(form);
+      return {
+        report_date: fd.get("report_date") || EAT_TODAY,
+        start_hour: fd.get("start_hour"),
+        start_minute: fd.get("start_minute"),
+        end_hour: fd.get("end_hour"),
+        end_minute: fd.get("end_minute"),
+        top_predictions: fd.get("top_predictions"),
+        min_slot_gap_minutes: fd.get("min_slot_gap_minutes"),
+      };
+    }
+
+    function badgeClass(action, cardTier) {
+      if (cardTier === "watchlist") return "watchlist";
+      if (action === "BUY") return "buy";
+      if (action === "SELL") return "sell";
+      return "observe";
+    }
+
+    function biasClass(bias) {
+      if (bias === "bullish") return "bullish";
+      if (bias === "bearish") return "bearish";
+      return "sideways";
+    }
+
+    function escapeHtml(text) {
+      return String(text ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderTrendCell(item) {
+      const chips = [];
+      if (item.weekday_bias) {
+        chips.push(`<span class="bias-chip ${biasClass(item.weekday_bias)}">${escapeHtml(item.bias_label || item.weekday_bias)}</span>`);
+      }
+      if (item.live_bias) {
+        chips.push(`<span class="bias-chip ${biasClass(item.live_bias)}">live ${escapeHtml(item.live_bias)}</span>`);
+      }
+      if (item.micro_bias) {
+        chips.push(`<span class="bias-chip ${biasClass(item.micro_bias)}">micro ${escapeHtml(item.micro_bias)}</span>`);
+      }
+      if (!chips.length && item.trend_label) {
+        return escapeHtml(item.trend_label);
+      }
+      return `<div class="bias-row" style="margin:0;">${chips.join("")}</div>`;
+    }
+
+    function renderConfirmationList(p) {
+      const checks = p.confirmation?.checks || [];
+      if (!checks.length) {
+        return `<div class="empty">No confirmation checks for this slot.</div>`;
+      }
+      return checks.map(c =>
+        `<div class="${c.passed ? "check-ok" : "check-fail"}">${c.passed ? "[OK]" : "[--]"} ${escapeHtml(c.label)}</div>`
+      ).join("");
+    }
+
+    function feedbackKey(data, slot) {
+      return `${data.report_date}|${data.study_window}|${slot}`;
+    }
+
+    function renderFeedbackControls(p, data) {
+      const fb = p.user_feedback;
+      const passedActive = fb?.result === "passed" ? "active" : "";
+      const failedActive = fb?.result === "failed" ? "active" : "";
+      const resultLine = fb
+        ? `<div class="user-result ${fb.result}">Your mark: ${fb.result.toUpperCase()}</div>`
+        : `<div class="user-result" style="color:var(--muted);font-weight:500;">Not marked yet</div>`;
+
+      return `
+        <div class="feedback-box">
+          <div class="label">Your outcome</div>
+          ${resultLine}
+          <div class="feedback-actions">
+            <button type="button" class="btn-pass ${passedActive}" data-feedback="passed" data-slot="${p.slot}">This passed</button>
+            <button type="button" class="btn-fail ${failedActive}" data-feedback="failed" data-slot="${p.slot}">This failed</button>
+            <button type="button" class="btn-clear" data-feedback="clear" data-slot="${p.slot}">Clear</button>
+          </div>
+        </div>`;
+    }
+
+    function liveRecordingQuery() {
+      return new URLSearchParams(formData()).toString();
+    }
+
+    function outcomeClass(result) {
+      if (result === "passed") return "outcome-pass";
+      if (result === "failed") return "outcome-fail";
+      if (result === "inconclusive" || result === "no_data") return "outcome-neutral";
+      return "outcome-pending";
+    }
+
+    function formatPct(value) {
+      if (value === null || value === undefined) return "—";
+      return `${value >= 0 ? "+" : ""}${value}%`;
+    }
+
+    function renderLiveRecording(report, compact=false) {
+      if (!report) {
+        return `<div class="empty">No live recording yet.</div>`;
+      }
+      if (!report.items || !report.items.length) {
+        return `<div class="empty">${escapeHtml(report.summary_text || "Refresh predictions once to start live tracking.")}</div>`;
+      }
+
+      const summary = report.summary || {};
+      const rows = report.items.map(item => `
+        <tr>
+          <td>${escapeHtml(item.slot)} EAT</td>
+          <td>${escapeHtml(item.final_action || "-")}</td>
+          <td>${item.stake_minutes} min</td>
+          <td>${item.entry_price ?? "—"}</td>
+          <td>${item.exit_price ?? "—"}</td>
+          <td>${formatPct(item.pct_gain)}</td>
+          <td>${item.mfe_pips != null ? `${item.mfe_pips} pips` : "—"}</td>
+          <td>${item.mae_pips != null ? `${item.mae_pips} pips` : "—"}</td>
+          <td class="${outcomeClass(item.result)}">${escapeHtml(item.result_label)}</td>
+        </tr>`).join("");
+
+      return `
+        <div class="${compact ? "" : "live-recording"}">
+          ${compact ? "" : `<h3>Live recording</h3>`}
+          <div class="sub">
+            ${report.run_at ? `First run: <strong>${escapeHtml(report.run_at)}</strong>` : ""}
+            ${report.run_count > 1 ? ` · ${report.run_count} refreshes today` : ""}
+            · ${escapeHtml(report.study_window || "")}
+          </div>
+          <div class="live-stats">
+            <span>Pass rate: <strong>${summary.pass_rate_pct ?? 0}%</strong></span>
+            <span>Avg gain: <strong>${formatPct(summary.avg_gain_pct)}</strong></span>
+            <span>Pass: <strong>${summary.passed ?? 0}</strong></span>
+            <span>Fail: <strong>${summary.failed ?? 0}</strong></span>
+            <span>Inconclusive: <strong>${summary.inconclusive ?? 0}</strong></span>
+            <span>Pending: <strong>${summary.pending ?? 0}</strong></span>
+          </div>
+          <div class="sub">${escapeHtml(report.summary_text || "")}</div>
+          <table class="marks-table">
+            <thead>
+              <tr>
+                <th>Slot</th><th>Trade</th><th>Stake</th>
+                <th>Entry</th><th>Exit</th><th>% gain</th><th>MFE</th><th>MAE</th><th>Result</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>`;
+    }
+
+    function renderCard(p, data) {
+      const action = p.final_action;
+      const cardTier = p.card_tier || "trade";
+      const markerReport = p.marker_report || {};
+      const reportClass = markerReport.status || "na";
+      const badgeLabel = cardTier === "watchlist" ? "WATCHLIST" : action;
+      return `
+        <article class="card ${cardTier === "watchlist" ? "watchlist" : ""}" data-slot="${p.slot}">
+          <div class="card-head">
+            <div class="card-title">Prediction ${p.index}: ${escapeHtml(p.entry_time)}</div>
+            <span class="badge ${badgeClass(action, cardTier)}">${badgeLabel}</span>
+          </div>
+          <div class="kv"><strong>${escapeHtml(p.trade_line || `Trade: ${action}`)}</strong></div>
+          ${p.watchlist_reason ? `<div class="kv"><strong>Why watchlist:</strong> ${escapeHtml(p.watchlist_reason)}</div>` : ""}
+          <div class="kv"><strong>Entry:</strong> ${escapeHtml(p.entry_time)}</div>
+          <div class="kv"><strong>Stake:</strong> ${p.stake_minutes} minutes</div>
+          <div class="kv"><strong>Confidence:</strong> ${escapeHtml(p.confidence_detail || `${p.confidence}% (${p.outlook})`)}</div>
+          <div class="kv"><strong>Outlook:</strong> ${escapeHtml(p.outlook)}</div>
+          <div class="kv"><strong>Slot score:</strong> ${p.slot_score}/1.00</div>
+          ${p.session_label ? `<div class="kv"><strong>Session:</strong> ${escapeHtml(p.session_label)}</div>` : ""}
+          ${p.buy_score != null ? `<div class="kv"><strong>Dual score:</strong> BUY ${p.buy_score} / SELL ${p.sell_score}</div>` : ""}
+          ${p.sample_depth ? `<div class="kv"><strong>Sample depth:</strong> ${p.sample_depth.count}/${p.sample_depth.target} toward full standard</div>` : ""}
+          ${p.score_threshold != null ? `<div class="kv"><strong>Score bar:</strong> need ≥${p.score_threshold} now (ramps up as samples reach 12+)</div>` : ""}
+          ${p.expected_value && p.expected_value.expected_value != null
+            ? `<div class="kv"><strong>Expected value:</strong> ${p.expected_value.expected_value >= 0 ? "+" : ""}${p.expected_value.expected_value} pips</div>`
+            : ""}
+          ${p.confirmation && p.confirmation.mode
+            ? `<div class="kv"><strong>Confirmation:</strong> ${escapeHtml(p.confirmation.mode)} (early ${p.confirmation.early_passed ? "✓" : "✗"}, breakout ${p.confirmation.breakout_passed ? "✓" : "✗"})</div>`
+            : ""}
+          <div class="bias-row">
+            <span class="bias-chip ${biasClass(p.weekday_bias)}">${escapeHtml(p.weekday_bias)} ${escapeHtml(data.weekday)}</span>
+            ${p.live_1h_bias ? `<span class="bias-chip ${biasClass(p.live_1h_bias)}">1h: ${escapeHtml(p.live_1h_bias)}</span>` : ""}
+            <span class="bias-chip ${biasClass(p.live_bias)}">12h: ${escapeHtml(p.live_bias)}</span>
+            <span class="bias-chip ${biasClass(p.micro_bias)}">15m: ${escapeHtml(p.micro_bias)}</span>
+          </div>
+          ${cardTier === "watchlist" ? "" : `
+          <div class="detail-block">
+            <div class="label">Confirmation</div>
+            <div class="confirmation-list">${renderConfirmationList(p)}</div>
+            <div style="margin-top:8px;">${escapeHtml(p.confirmation_status || "")}</div>
+            <div class="marker-report ${reportClass}" style="margin-top:8px;">${escapeHtml(markerReport.summary || "")}</div>
+          </div>`}
+          <div class="detail-block">
+            <div class="label">Reason</div>
+            ${escapeHtml(p.reason)}
+          </div>
+          <div class="detail-block">
+            <div class="label">Decision</div>
+            ${escapeHtml(p.decision)}
+          </div>
+          ${renderFeedbackControls(p, data)}
+        </article>`;
+    }
+
+    function renderModalReport(report) {
+      reportModalSub.textContent = `${report.period} · ${report.timezone_label} (${report.timezone})`;
+      if (!report.overall.total) {
+        reportModalOverall.innerHTML = `<div class="empty">${escapeHtml(report.overall_text)}</div>`;
+        reportModalBody.innerHTML = `<div class="empty">Mark predictions as passed or failed to build your report.</div>`;
+        return;
+      }
+      reportModalOverall.innerHTML = `
+        <div class="big">${report.overall.pass_rate_pct}%</div>
+        <div>Overall pass rate (all days)</div>
+        <div style="margin-top:8px;color:#aab4c3;">${escapeHtml(report.overall_text)}</div>`;
+
+      if (!report.days.length) {
+        reportModalBody.innerHTML = `<div class="empty">No days match this filter.</div>`;
+        return;
+      }
+
+      reportModalBody.innerHTML = report.days.map(day => {
+        const rows = day.items.map(item => `
+          <tr>
+            <td>${escapeHtml(item.slot)} EAT</td>
+            <td>${renderTrendCell(item)}</td>
+            <td>${escapeHtml(item.setup_action || "-")}</td>
+            <td>${escapeHtml(item.setup_action || "-")} → ${escapeHtml(item.final_action || "-")}</td>
+            <td>${item.system_confirmed ? '<span class="check-ok">Yes</span>' : '<span class="check-fail">No</span>'}</td>
+            <td class="${item.user_result === "passed" ? "user-result passed" : "user-result failed"}">${item.user_result.toUpperCase()}</td>
+          </tr>`).join("");
+        return `
+          <section class="day-block">
+            <h4>${escapeHtml(day.label)} — ${day.summary.pass_rate_pct}% pass (${day.summary.user_passed}/${day.summary.total})</h4>
+            <table class="marks-table">
+              <thead>
+                <tr><th>Slot</th><th>Trends</th><th>Trade</th><th>Setup → Final</th><th>Confirmed</th><th>Your result</th></tr>
+              </thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </section>`;
+      }).join("");
+    }
+
+    async function loadLiveRecordingReport() {
+      try {
+        const res = await window.fetch(`/api/report/live-recording?${liveRecordingQuery()}`);
+        if (!res.ok) throw new Error(`Server returned ${res.status}`);
+        const report = await res.json();
+        if (report.error) throw new Error(report.error);
+        reportModalLive.innerHTML = renderLiveRecording(report, true);
+      } catch (err) {
+        reportModalLive.innerHTML = `<div class="empty">Live recording unavailable: ${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    async function loadModalReport() {
+      reportModalBody.innerHTML = `<div class="empty">Loading report...</div>`;
+      reportModalLive.innerHTML = `<div class="empty">Loading live recording...</div>`;
+      await loadLiveRecordingReport();
+      try {
+        const res = await window.fetch(
+          `/api/report/marks?confirmed=${modalConfirmedFilter}&bias=${modalBiasFilter}`
+        );
+        const contentType = res.headers.get("content-type") || "";
+        if (!res.ok) {
+          throw new Error(`Server returned ${res.status}. Restart the app: python main.py web`);
+        }
+        if (!contentType.includes("application/json")) {
+          throw new Error("Report API not found. Restart the app: python main.py web");
+        }
+        const report = await res.json();
+        if (report.error) throw new Error(report.error);
+        renderModalReport(report);
+      } catch (err) {
+        reportModalOverall.innerHTML = "";
+        reportModalBody.innerHTML = `<div class="empty">Could not load report: ${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    function openReportModal() {
+      reportModal.classList.add("open");
+      reportModal.setAttribute("aria-hidden", "false");
+      loadModalReport();
+    }
+
+    function closeReportModal() {
+      reportModal.classList.remove("open");
+      reportModal.setAttribute("aria-hidden", "true");
+    }
+
+    function setModalFilterButtons() {
+      document.querySelectorAll("#modal-confirmed-filters .filter-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.confirmed === modalConfirmedFilter);
+      });
+      document.querySelectorAll("#modal-bias-filters .filter-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.bias === modalBiasFilter);
+      });
+    }
+
+    function syncReportDate(data) {
+      if (data.report_date) {
+        reportDateInput.value = data.report_date;
+      }
+      if (data.is_today && data.settings) {
+        form.start_hour.value = data.settings.start_hour;
+        form.start_minute.value = data.settings.start_minute;
+        form.end_hour.value = data.settings.end_hour;
+        form.end_minute.value = data.settings.end_minute;
+      }
+    }
+
+    function renderSessionDashboard(data) {
+      const dash = data.session_dashboard;
+      if (!dash || !dash.sessions || !dash.sessions.length) {
+        return "";
+      }
+      const activeId = data.current_session && data.current_session.id;
+      const cards = dash.sessions.map(s => `
+        <div class="session-card ${s.session_id === activeId ? "active" : ""}">
+          <div class="session-card-title">${escapeHtml(s.ui_label)}</div>
+          <div>Avg range: <strong>${s.avg_range_pips}</strong> pips</div>
+          <div>Reversal: <strong>${Math.round((s.reversal_rate || 0) * 100)}%</strong></div>
+          <div>Best stake: <strong>${s.best_stake_minutes}m</strong></div>
+          <div>Samples: <strong>${s.sample_days}</strong> days</div>
+          ${s.historical_win_rate_pct != null
+            ? `<div>Win rate: <strong>${s.historical_win_rate_pct}%</strong></div>`
+            : ""}
+          ${s.confidence_multiplier !== 1
+            ? `<div>Learning adj: <strong>×${s.confidence_multiplier}</strong></div>`
+            : ""}
+        </div>`).join("");
+
+      const weekly = dash.weekly || {};
+      const daily = dash.daily || {};
+      return `
+        <h3>Session analytics (V2)</h3>
+        <div class="session-grid">${cards}</div>
+        <div class="session-stats-row">
+          <span>Today: <strong>${daily.evaluated ?? 0}</strong> evaluated</span>
+          ${daily.win_rate_pct != null ? `<span>Win rate: <strong>${daily.win_rate_pct}%</strong></span>` : ""}
+          ${weekly.best_session_label
+            ? `<span>Best (7d): <strong>${escapeHtml(weekly.best_session_label)}</strong></span>`
+            : ""}
+          ${weekly.weakest_session_label
+            ? `<span>Weakest (7d): <strong>${escapeHtml(weekly.weakest_session_label)}</strong></span>`
+            : ""}
+          ${weekly.best_weekday ? `<span>Best weekday: <strong>${escapeHtml(weekly.best_weekday)}</strong></span>` : ""}
+        </div>`;
+    }
+
+    function renderPayload(data) {
+      lastPayload = data;
+      errorBox.style.display = "none";
+      const notice = data.notice || (data.error && data.hours?.length ? data.error : null);
+      if (data.error && !data.hours?.length) {
+        errorBox.textContent = data.error;
+        errorBox.style.display = "block";
+      } else if (notice) {
+        errorBox.textContent = notice;
+        errorBox.style.display = "block";
+      }
+
+      if (data.micro_trend) {
+        microBox.style.display = "block";
+        microBox.innerHTML = `<strong>Last 15 minutes:</strong> ${data.micro_trend.summary}`;
+      } else {
+        microBox.style.display = "none";
+      }
+
+      if (data.current_session && data.current_session.ui_label) {
+        currentSessionBox.style.display = "block";
+        currentSessionBox.innerHTML = `
+          <div class="current-session-label">Market session now</div>
+          <div class="current-session-value">${escapeHtml(data.current_session.ui_label)}</div>
+          <div class="current-session-time">Session ${escapeHtml(data.current_session.id)} · ${escapeHtml(data.current_session.time_eat || "")}</div>`;
+      } else {
+        currentSessionBox.style.display = "none";
+      }
+
+      const dashHtml = renderSessionDashboard(data);
+      if (dashHtml) {
+        sessionDashboardBox.style.display = "block";
+        sessionDashboardBox.innerHTML = dashHtml;
+      } else {
+        sessionDashboardBox.style.display = "none";
+      }
+
+      meta.innerHTML = `
+        Updated: <strong>${data.generated_at}</strong><br>
+        Report: <strong>${data.report_label}</strong>${data.is_today ? " (live rolling window)" : " (historical)"}<br>
+        ${data.weekday} | Window: ${data.study_window}<br>
+        ${data.engine_version ? `Engine: <strong>${escapeHtml(data.engine_version)}</strong><br>` : ""}
+        ${data.active_sessions && data.active_sessions.length ? `Sessions: ${data.active_sessions.map(s => escapeHtml(s)).join("; ")}<br>` : ""}
+        Session candles in window: ${data.session_candles}
+        ${data.fetched ? "<br>Manual fetch completed." : ""}
+        ${candleStatus && candleStatus.last_fetch_at
+          ? `<br>Candles: auto-refresh every ${candleStatus.interval_minutes} min · last ${escapeHtml(candleStatus.last_fetch_at)} (${escapeHtml(candleStatus.last_fetch_status)})`
+          : ""}
+      `;
+
+      syncReportDate(data);
+
+      if (data.live_recording) {
+        liveRecordingBox.style.display = "block";
+        liveRecordingBox.innerHTML = renderLiveRecording(data.live_recording);
+      } else {
+        liveRecordingBox.style.display = "none";
+        liveRecordingBox.innerHTML = "";
+      }
+
+      if (!data.hours || !data.hours.length) {
+        results.innerHTML = '<p class="empty">No results.</p>';
+        return;
+      }
+
+      const slotMinutes = (slot) => {
+        const [h, m] = slot.split(":").map(Number);
+        return h * 60 + m;
+      };
+
+      const chronological = data.hours
+        .flatMap(hour => hour.predictions)
+        .sort((a, b) => slotMinutes(a.slot) - slotMinutes(b.slot));
+
+      const noSetupNotes = data.hours
+        .filter(h => h.status === "NO SETUP")
+        .map(h => `<p class="empty">${escapeHtml(h.hour_label)}: ${escapeHtml(h.message || "NO SETUP")}</p>`)
+        .join("");
+
+      results.innerHTML = `
+        <section class="hour-block">
+          <h3 class="hour-title">${escapeHtml(data.study_window)} — trade and watchlist slots</h3>
+          ${noSetupNotes}
+          <div class="cards">${
+            chronological.length
+              ? chronological.map(p => renderCard(p, data)).join("")
+              : '<p class="empty">No slots in this rolling window yet.</p>'
+          }</div>
+        </section>`;
+
+      results.querySelectorAll("[data-feedback]").forEach(btn => {
+        btn.addEventListener("click", () => saveUserFeedback(btn, data));
+      });
+    }
+
+    async function saveUserFeedback(button, data) {
+      const slot = button.dataset.slot;
+      const action = button.dataset.feedback;
+      const prediction = data.hours.flatMap(h => h.predictions).find(p => p.slot === slot);
+      if (!prediction) return;
+
+      try {
+        if (action === "clear") {
+          await window.fetch("/api/feedback", {
+            method: "DELETE",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              report_date: data.report_date,
+              slot,
+              study_window: data.study_window,
+            }),
+          });
+          prediction.user_feedback = null;
+        } else {
+          await window.fetch("/api/feedback", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              report_date: data.report_date,
+              slot,
+              study_window: data.study_window,
+              result: action,
+              setup_action: prediction.setup_action,
+              final_action: prediction.final_action,
+              system_confirmed: Boolean(prediction.confirmation?.passed),
+              weekday_bias: prediction.weekday_bias || "",
+              live_bias: prediction.live_bias || "",
+              micro_bias: prediction.micro_bias || "",
+            }),
+          });
+          prediction.user_feedback = {
+            result: action,
+            system_confirmed: Boolean(prediction.confirmation?.passed),
+            weekday_bias: prediction.weekday_bias,
+            live_bias: prediction.live_bias,
+            micro_bias: prediction.micro_bias,
+          };
+        }
+        const marked = data.hours.flatMap(h => h.predictions).filter(p => p.user_feedback);
+        data.user_feedback_summary = {
+          marked: marked.length,
+          passed: marked.filter(p => p.user_feedback.result === "passed").length,
+          failed: marked.filter(p => p.user_feedback.result === "failed").length,
+          total: data.hours.flatMap(h => h.predictions).length,
+        };
+        renderPayload(data);
+        if (reportModal.classList.contains("open")) {
+          await loadModalReport();
+        }
+      } catch (err) {
+        errorBox.textContent = "Could not save your mark: " + err.message;
+        errorBox.style.display = "block";
+      }
+    }
+
+    function setProgressState(state) {
+      progressPanel.classList.remove("idle", "done", "error");
+      if (state) progressPanel.classList.add(state);
+    }
+
+    function resetProgress(title) {
+      setProgressState(null);
+      progressTitle.textContent = title;
+      progressPct.textContent = "0%";
+      progressFill.style.width = "0%";
+      progressLog.innerHTML = "";
+    }
+
+    function finishProgress(success, message) {
+      setProgressState(success ? "done" : "error");
+      progressTitle.textContent = message;
+      progressPct.textContent = success ? "100%" : "Failed";
+      progressFill.style.width = "100%";
+      appendProgress({
+        step: success ? "done" : "error",
+        message,
+        pct: 100,
+      });
+    }
+
+    function appendProgress(event) {
+      const pct = event.pct ?? 0;
+      progressPct.textContent = `${pct}%`;
+      progressFill.style.width = `${pct}%`;
+      progressTitle.textContent = event.message || event.step || "Working...";
+      const line = document.createElement("div");
+      const stamp = new Date().toLocaleTimeString();
+      line.innerHTML = `<span class="step">[${stamp}] ${event.step || "info"}</span> — ${event.message || ""}`;
+      progressLog.appendChild(line);
+      progressLog.scrollTop = progressLog.scrollHeight;
+    }
+
+    function parseSseChunk(buffer) {
+      const events = [];
+      const parts = buffer.split("\n\n");
+      const rest = parts.pop() || "";
+      for (const part of parts) {
+        const line = part.split("\n").find(l => l.startsWith("data: "));
+        if (!line) continue;
+        try {
+          events.push(JSON.parse(line.slice(6)));
+        } catch (_) {}
+      }
+      return { events, rest };
+    }
+
+    async function loadCandleStatus() {
+      try {
+        const res = await window.fetch("/api/candles/status");
+        if (res.ok) {
+          candleStatus = await res.json();
+        }
+      } catch (_) {}
+    }
+
+    function scheduleAutoRefresh() {
+      if (autoRefreshTimer) clearInterval(autoRefreshTimer);
+      autoRefreshTimer = setInterval(() => {
+        if (reportDateInput.value === EAT_TODAY) {
+          loadPredictions(false, true);
+        }
+      }, PREDICTION_REFRESH_MS);
+    }
+
+    async function loadPredictions(doFetch=false, silent=false) {
+      if (!silent) {
+        refreshBtn.disabled = true;
+        fetchBtn.disabled = true;
+        resetProgress(doFetch ? "Force-fetching candles..." : "Refreshing predictions...");
+        meta.textContent = doFetch ? "Fetching data..." : "Loading...";
+      }
+      try {
+        if (doFetch) {
+          await window.fetch("/api/candles/refresh", { method: "POST" });
+          await loadCandleStatus();
+        }
+        const body = { ...formData(), fetch: false };
+        const res = await window.fetch("/api/predictions/stream", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        });
+        if (!res.ok || !res.body) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = "";
+        let finalResult = null;
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const parsed = parseSseChunk(buffer);
+          buffer = parsed.rest;
+          for (const event of parsed.events) {
+            if (!silent) appendProgress(event);
+            if (event.step === "error") {
+              throw new Error(event.message || "Background job failed.");
+            }
+            if (event.step === "done" && event.result) {
+              finalResult = event.result;
+            }
+          }
+        }
+
+        if (finalResult) {
+          renderPayload(finalResult);
+          if (!silent) {
+            finishProgress(true, doFetch ? "Complete — fetch and predictions updated." : "Complete — predictions updated.");
+          }
+        } else {
+          throw new Error("No result returned from background job.");
+        }
+      } catch (err) {
+        if (!silent) {
+          errorBox.textContent = "Request failed: " + err.message;
+          errorBox.style.display = "block";
+          finishProgress(false, err.message);
+        }
+      } finally {
+        if (!silent) {
+          refreshBtn.disabled = false;
+          fetchBtn.disabled = false;
+        }
+      }
+    }
+
+    refreshBtn.addEventListener("click", () => loadPredictions(false));
+    fetchBtn.addEventListener("click", () => loadPredictions(true));
+    openReportBtn.addEventListener("click", openReportModal);
+    closeReportBtn.addEventListener("click", closeReportModal);
+    reportModal.addEventListener("click", (e) => {
+      if (e.target === reportModal) closeReportModal();
+    });
+    document.querySelectorAll("#modal-confirmed-filters .filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        modalConfirmedFilter = btn.dataset.confirmed;
+        setModalFilterButtons();
+        loadModalReport();
+      });
+    });
+    document.querySelectorAll("#modal-bias-filters .filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        modalBiasFilter = btn.dataset.bias;
+        setModalFilterButtons();
+        loadModalReport();
+      });
+    });
+
+    if (window.location.protocol === "file:") {
+      fileWarning.style.display = "block";
+      errorBox.textContent = "This page must be opened from the Flask server at http://127.0.0.1:5000";
+      errorBox.style.display = "block";
+      refreshBtn.disabled = true;
+      fetchBtn.disabled = true;
+    } else {
+      initFormDefaults();
+      loadCandleStatus().then(() => loadPredictions(false));
+      scheduleAutoRefresh();
+    }
+  </script>
+</body>
+</html>

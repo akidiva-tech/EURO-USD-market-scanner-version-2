@@ -1,0 +1,9 @@
+.env
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+data/*.db
+reports/
+reports/daily/
+.pytest_cache/
